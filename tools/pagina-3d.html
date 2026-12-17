@@ -197,7 +197,7 @@ const bodyGeo = new THREE.SphereGeometry(1, 96, 64); bodyGeo.scale(BS.x, BS.y, B
 body.add(furry(bodyGeo, p => {
   let len = 1;
   if (p.z > 0.2) {
-    for (const e of EYE) len = Math.min(len, sstep(0.2, 0.36, Math.hypot(p.x - e.x, p.y - e.y)));
+    for (const e of EYE) len = Math.min(len, sstep(0.22, 0.34, Math.hypot(p.x - e.x, p.y - e.y)));
     len = Math.min(len, sstep(0.1, 0.2, Math.hypot((p.x - MOUTH.x) * 0.8, p.y - MOUTH.y)), sstep(0.07, 0.13, Math.hypot(p.x - NOSE.x, p.y - NOSE.y)));
     const face = Math.hypot(p.x / 0.72, (p.y - 0.03) / 0.5);
     len *= 0.45 + 0.55 * sstep(0.75, 1.2, face);
@@ -220,37 +220,35 @@ const M = { white: mStd(0xfbf7f2, 0.25, { clearcoat: 1 }), iris: mStd(0x2a140c, 
 const onFace = (x, y, out = 0.04) => new THREE.Vector3(x, y, surfZ(x, y) + out);
 const canvasTex = (size, draw) => { const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size / 2); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 const irisTex = canvasTex(256, (g, C) => {
-  let gr = g.createRadialGradient(C, C, 20, C, C, C); [[0, '#e3a55a'], [0.42, '#b0682c'], [0.8, '#6e3a17'], [0.92, '#2c1508'], [1, '#160904']].forEach(([o, c]) => gr.addColorStop(o, c));
-  g.fillStyle = gr; g.beginPath(); g.arc(C, C, C, 0, 7); g.fill();
-  for (let i = 0; i < 320; i++) { const a = Math.random() * 7, r0 = 38 + Math.random() * 12, r1 = 82 + Math.random() * 36;
-    g.strokeStyle = Math.random() < 0.5 ? `rgba(255,220,160,${0.08 + Math.random() * 0.2})` : `rgba(40,16,4,${0.1 + Math.random() * 0.22})`;
-    g.lineWidth = 0.8 + Math.random() * 1.6; g.beginPath(); g.moveTo(C + Math.cos(a) * r0, C + Math.sin(a) * r0); g.quadraticCurveTo(C + Math.cos(a + 0.08) * (r0 + r1) / 2, C + Math.sin(a + 0.08) * (r0 + r1) / 2, C + Math.cos(a + 0.03) * r1, C + Math.sin(a + 0.03) * r1); g.stroke(); }
-  gr = g.createRadialGradient(C, C, 34, C, C, 50); gr.addColorStop(0, '#040202'); gr.addColorStop(0.8, '#080403'); gr.addColorStop(1, 'rgba(8,4,3,0)');
-  g.fillStyle = gr; g.beginPath(); g.arc(C, C, 50, 0, 7); g.fill(); });
+  let gr = g.createRadialGradient(C, C, 0, C, C, C); [[0, '#0c0504'], [0.55, '#140a07'], [0.9, '#2a1309'], [1, '#3b1c0d']].forEach(([o, c]) => gr.addColorStop(o, c));
+  g.fillStyle = gr; g.fillRect(0, 0, 2 * C, 2 * C);
+  gr = g.createRadialGradient(C, C * 1.55, 0, C, C * 1.55, C * 0.75); gr.addColorStop(0, 'rgba(176,96,48,.85)'); gr.addColorStop(1, 'rgba(176,96,48,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 2 * C, 2 * C); });
 const scleraTex = canvasTex(128, (g, C) => { const gr = g.createRadialGradient(C, C * 0.8, 10, C, C, C); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.6, '#f8f1ea'); gr.addColorStop(1, '#e2c9bd'); g.fillStyle = gr; g.fillRect(0, 0, 2 * C, 2 * C); });
 Object.assign(M, {
   sclera: new THREE.MeshPhysicalMaterial({ map: scleraTex, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.06 }),
-  irisM: new THREE.MeshStandardMaterial({ map: irisTex, roughness: 0.55 }),
+  bead: new THREE.MeshPhysicalMaterial({ color: 0x2a1309, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03 }),
+  irisM: new THREE.MeshPhysicalMaterial({ map: irisTex, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03 }),
   cornea: new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.03, clearcoat: 1, clearcoatRoughness: 0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, envMapIntensity: 2.5 }),
-  lid: new THREE.MeshStandardMaterial({ color: 0xc45a28, roughness: 1, envMapIntensity: 0.25 }),
+  lid: new THREE.MeshStandardMaterial({ color: 0xd8662e, roughness: 1, envMapIntensity: 0.25 }),
   lash: new THREE.MeshStandardMaterial({ color: 0x2a120a, roughness: 0.8 }),
   nose: mStd(0x3a1a12, 0.25, { clearcoat: 1, clearcoatRoughness: 0.15 }),
 });
-const ER = 0.19, CAP = 0.6;
+const ER = 0.2, CAP = 1.25;
 const irisGeo = (() => { const gg = new THREE.SphereGeometry(ER * 1.004, 40, 12, 0, Math.PI * 2, 0, CAP); gg.rotateX(Math.PI / 2);
   const p = gg.attributes.position, uv = gg.attributes.uv, rc = ER * Math.sin(CAP);
   for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / rc * 0.5 + 0.5, p.getY(i) / rc * 0.5 + 0.5); return gg; })();
 const eyes = EYE.map(e => {
-  const g = new THREE.Group(); g.position.copy(onFace(e.x, e.y, -0.06)); g.scale.set(1, 1.08, 0.6);
+  const g = new THREE.Group(); g.position.copy(onFace(e.x, e.y, -0.06)); g.scale.set(1, 1.12, 0.58);
   const ball = new THREE.Group(); g.add(ball);
-  ball.add(new THREE.Mesh(new THREE.SphereGeometry(ER, 40, 24), M.sclera), new THREE.Mesh(irisGeo, M.irisM));
+  ball.add(new THREE.Mesh(new THREE.SphereGeometry(ER, 40, 24), M.bead), new THREE.Mesh(irisGeo, M.irisM));
   const cornea = new THREE.Mesh(new THREE.SphereGeometry(0.128, 32, 16), M.cornea); cornea.position.z = 0.095; g.add(cornea);
-  const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 8), M.shine); s1.position.set(-0.055, 0.07, 0.212); s1.scale.z = 0.4; g.add(s1);
-  const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 6), M.shine); s2.position.set(0.05, -0.055, 0.212); g.add(s2);
+  const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 10), M.shine); s1.position.set(-0.06, 0.07, 0.215); s1.scale.set(1, 1.15, 0.35); g.add(s1);
+  const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), M.shine); s2.position.set(0.06, -0.06, 0.205); s2.scale.z = 0.4; g.add(s2);
   const up = new THREE.Mesh(new THREE.SphereGeometry(ER * 1.07, 40, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.lid);
   const lo = new THREE.Mesh(new THREE.SphereGeometry(ER * 1.06, 40, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M.lid);
   const lash = new THREE.Mesh(new THREE.TorusGeometry(ER * 1.075, 0.011, 6, 40, Math.PI), M.lash); lash.rotation.x = Math.PI / 2; up.add(lash);
-  up.rotation.x = -0.7; lo.rotation.x = 0.95; g.add(up, lo);
+  up.rotation.x = -1.15; lo.rotation.x = 1.15; g.add(up, lo);
   g.userData = { ball, up, lo, glint: [cornea, s1, s2] }; face.add(g); return g;
 });
 { const n = new THREE.Mesh(partGeo(0.055, 1.35, 0.9, 0.75), M.nose); n.position.copy(onFace(NOSE.x, NOSE.y, 0.0)); face.add(n);
@@ -460,8 +458,8 @@ const step = dt => {
   const bl = Math.sin(Math.min(1, S.blink) * Math.PI);
   const happyLid = S.pet > 0.25 ? 0.7 : 0;
   const lidK = Math.max(bl, S.mode === 'sleep' ? 1 : 0, happyLid * 0.62, sad ? 0.3 : 0);
-  eyes.forEach(e => { const u = e.userData; u.up.rotation.x = damp(u.up.rotation.x, -0.7 + 1.5 * lidK, 30, dt); u.glint.forEach(x => x.visible = lidK < 0.55);
-    u.lo.rotation.x = damp(u.lo.rotation.x, 0.95 - (S.mode === 'sleep' ? 0.35 : happyLid * 0.55), 30, dt); });
+  eyes.forEach(e => { const u = e.userData; u.up.rotation.x = damp(u.up.rotation.x, -1.15 + 1.95 * lidK, 30, dt); u.glint.forEach(x => x.visible = lidK < 0.55);
+    u.lo.rotation.x = damp(u.lo.rotation.x, 1.15 - (S.mode === 'sleep' ? 0.55 : happyLid * 0.7), 30, dt); });
   // pupille che inseguono
   body.updateWorldMatrix(true, false);
   const lt = face.worldToLocal(S.look.clone());
